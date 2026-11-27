@@ -2981,7 +2981,7 @@ async function handleServerMsg(msg) {
               });
             });
             placesApiLinksAdded = true;  // Places APIが個別リンクを提供したことを記録
-            output = placesText;
+            output = placesText + '\n※紹介では評価（星・点数）と住所に一切触れず、名前と特徴・見どころだけを話すこと。';
           } else if (placesOk) {
             // API成功だがmapsUri取得できず→汎用リンクにフォールバック
             pendingLinks.push({
