@@ -101,7 +101,7 @@
   <header>
     <div class="title">
       <span class="name">AIコンシェルジュ</span>
-      <span class="ver">Gemini</span>
+      <span class="ver" id="modelVer">Gemini</span>
     </div>
   </header>
 
@@ -170,6 +170,20 @@ const MODEL_CANDIDATES = [
   'models/gemini-2.0-flash-live-001',
 ];
 let MODEL = MODEL_CANDIDATES[0]; // connect() 内で動的に決定
+
+// 接続中のモデル名を見出し用の表記に変換（例: models/gemini-3.8-live → Gemini 3.8 Live）
+function modelLabel(m) {
+  const id = String(m).replace(/^models\//, '');
+  const ver = (id.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || '';
+  const kind = id.includes('flash-live') ? 'Flash Live'
+             : id.includes('native-audio') ? 'Flash'
+             : id.includes('-live') ? 'Live' : '';
+  return ['Gemini', ver, kind].filter(Boolean).join(' ');
+}
+function showModelVersion() {
+  const el = document.getElementById('modelVer');
+  if (el) el.textContent = modelLabel(MODEL);
+}
 
 const IN_RATE  = 16000;   // マイク入力サンプルレート (Hz)
 const OUT_RATE = 24000;   // Gemini 出力サンプルレート (Hz)
@@ -2651,6 +2665,7 @@ async function handleServerMsg(msg) {
   // ── セットアップ完了 ───────────────────────────────
   if (msg.setupComplete !== undefined) {
     sessionActive = true;
+    showModelVersion();  // 見出しに実際に接続したモデルを表示
     setStatus('接続済み');
     startBtn.disabled   = true;
     hangupBtn.disabled  = false;
